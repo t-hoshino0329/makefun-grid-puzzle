@@ -1,1 +1,2 @@
-import "./solve.mjs";
+import { solveAll } from './solve.mjs';
+solveAll();
