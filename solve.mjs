@@ -77,7 +77,7 @@ for (;;) {
     ensure(5); out[op++] = 78; out[op++] = 79; out[op++] = 78; out[op++] = 69; out[op++] = 10;
     continue;
   }
-  ensure(90);
+  ensure(N * N + N); // exact bytes: N digits + LF per row
   for (let r = 0; r < N; r++) {
     const base = r * 9;
     for (let c = 0; c < N; c++) out[op++] = CH[sol[base + c]];
