@@ -15,14 +15,17 @@ Latin-square completion, and writes the grid (or `NONE`) to `/output/<stem>.out`
 - Input is parsed byte-by-byte from one `readFileSync` Buffer; output is built in a growable
   `Uint8Array` and written with a single `writeFileSync`.
 - Non-square grids, out-of-range clues and repeated clues in a row/column are rejected up front.
-- Solver state is a row bitmask and a column bitmask per line; a cell's candidates are
-  `FULL & ~(row | col)`, popcount via a 512-entry lookup table. All typed arrays are reused.
-- Depth-first search branches on the empty cell with the fewest candidates (MRV), returns early
-  when any cell has zero candidates (forward checking), takes naked singles immediately,
-  and stops at the second solution.
-- Hidden singles and a "fewest places for a digit in a line" branching rule were benchmarked
-  too; on these Latin-square workloads their bookkeeping cost more than the pruning saved,
-  so the plain MRV search was kept.
+- Exact-cover search over three constraint kinds: each empty cell needs a digit, each
+  row needs every digit once, each column needs every digit once. State is six bitmask
+  arrays (digits per row/col, rows/cols holding each digit, empty cells per row/col), so a
+  placement and its undo are a handful of OR/XOR operations; popcount via a lookup table.
+- At every node the solver picks the constraint with the fewest options — a cell's candidate
+  digits, a row+digit's possible columns, or a column+digit's possible rows — returns at 0,
+  branches immediately at 1, and stops at the second solution.
+- Plain cell-only MRV was the first version; it was equally fast on easy puzzles but took
+  10-40 ms on single few-clue 9x9 puzzles with no or multiple completions. The exact-cover
+  branching removes those outliers (worst puzzle ~0.03 ms). Checked against a brute-force
+  counter on every 1x1-3x3 input and all clue subsets of several 4x4 squares.
 
 ## Run
 
